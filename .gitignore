@@ -1,0 +1,31 @@
+# Node
+node_modules/
+
+# Build outputs
+build/
+frontend/build/
+
+# Backend node modules
+Backend/node_modules/
+backend/node_modules/
+
+# Env files
+.env
+*.env
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+
+# Editor / OS
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Logs
+npm-debug.log
+yarn-error.log
+*.log
+
+dist/
