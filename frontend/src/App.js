@@ -2,6 +2,8 @@ import { useState, useEffect } from "react";
 import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { QRCodeCanvas } from "qrcode.react";
+const [token, setToken] = useState("");
+
 
 // API base (use Netlify env var REACT_APP_API_URL in production)
 const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
@@ -38,16 +40,30 @@ function App() {
   };
 
   // ---------- LOGIN ----------
-  const login = () => {
-    if (!role) return alert("Select Customer or Admin");
-    if (role === "admin") {
-      if (username === "admin" && password === "1234") setPage("admin");
-      else alert("Invalid admin credentials");
-    } else {
-      if (!username || !email || !phone) return alert("Enter all details");
-      setPage("shop");
+ const login = async () => {
+  if (!role) return alert("Select Customer or Admin");
+
+  if (role === "admin") {
+    try {
+      const res = await fetch(`${API}/login`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ username, password })
+      });
+
+      if (!res.ok) throw new Error();
+
+      const data = await res.json();
+      setToken(data.token);   // ✅ SAVE TOKEN
+      setPage("admin");
+    } catch {
+      alert("Invalid admin credentials");
     }
-  };
+  } else {
+    if (!username || !email || !phone) return alert("Enter all details");
+    setPage("shop");
+  }
+};
 
   const logout = () => {
     setPage("landing");
@@ -120,22 +136,24 @@ function App() {
   };
 
   // ---------- ADMIN ACTIONS ----------
-  const restockSweet = async (id) => {
-    const q = qty[id];
-    if (!q || q <= 0) return alert("Enter valid quantity");
-    try {
-      await fetch(`${API}/restock/${id}`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ quantity: q }),
-      });
-      alert("Restocked ✅");
-      fetchSweets();
-    } catch {
-      alert("Restock failed");
-    }
+const restockSweet = async (id) => {
+  const q = qty[id];
+  if (!q || q <= 0) return alert("Enter valid quantity");
+  try {
+    await fetch(`${API}/restock/${id}`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${token}` // ✅ REQUIRED
+      },
+      body: JSON.stringify({ quantity: q }),
+    });
     setQty({ ...qty, [id]: "" });
-  };
+  } catch (err) {
+    alert("Restock failed");
+    console.error(err);
+  }
+};
 
   const generateSalesReport = () => {
     const pdf = new jsPDF();
