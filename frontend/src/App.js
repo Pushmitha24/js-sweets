@@ -3,6 +3,9 @@ import jsPDF from "jspdf";
 import autoTable from "jspdf-autotable";
 import { QRCodeCanvas } from "qrcode.react";
 
+// API base (use Netlify env var REACT_APP_API_URL in production)
+const API = process.env.REACT_APP_API_URL || "http://localhost:5000";
+
 
 const GST_RATE = 0.05;
 
@@ -25,7 +28,7 @@ function App() {
 
   const fetchSweets = async () => {
     try {
-      const res = await fetch("http://localhost:5000/sweets");
+      const res = await fetch(`${API}/sweets`);
       const data = await res.json();
       setSweets(data);
     } catch (err) {
@@ -75,7 +78,7 @@ function App() {
   const confirmPayment = async () => {
     try {
       for (let c of cart) {
-        await fetch(`http://localhost:5000/buy/${c._id}`, {
+        await fetch(`${API}/buy/${c._id}`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
           body: JSON.stringify({ quantity: c.buyQty }),
@@ -121,7 +124,7 @@ function App() {
     const q = qty[id];
     if (!q || q <= 0) return alert("Enter valid quantity");
     try {
-      await fetch(`http://localhost:5000/restock/${id}`, {
+      await fetch(`${API}/restock/${id}`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ quantity: q }),
