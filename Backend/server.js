@@ -10,10 +10,11 @@ app.use(express.json());
 const SECRET = "JP_SECRET_KEY";
 
 // MongoDB
+const MONGO_URI = process.env.MONGO_URI || "mongodb://127.0.0.1:27017/sweetshop";
 mongoose
-  .connect("mongodb://127.0.0.1:27017/sweetshop")
-  .then(() => console.log("Backend running on http://localhost:5000"))
-  .catch(err => console.error(err));
+  .connect(MONGO_URI)
+  .then(() => console.log("Connected to MongoDB"))
+  .catch(err => console.error("MongoDB connection error:", err));
 
 // Sweet schema
 const Sweet = mongoose.model("Sweet", {
@@ -86,6 +87,8 @@ app.post("/restock/:id", auth, async (req, res) => {
   res.send("Restocked");
 });
 
-app.listen(5000, () =>
-  console.log("Server running on port 5000")
-);
+// Health/root route (useful for Render/hosting to check `/`)
+app.get("/", (req, res) => res.send("Backend running"));
+
+const PORT = process.env.PORT || 5000;
+app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
